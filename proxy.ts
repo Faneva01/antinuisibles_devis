@@ -3,20 +3,18 @@ import { NextRequest, NextResponse } from "next/server";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Protéger uniquement les pages /admin (pas les API)
-  if (pathname.startsWith("/admin")) {
-    const authCookie = request.cookies.get("admin_auth")?.value;
+  if (pathname === "/admin/login") {
+    return NextResponse.next();
+  }
 
-    if (authCookie !== "authenticated") {
-      // Rediriger vers la page de login admin
-      const loginUrl = new URL("/admin/login", request.url);
-      return NextResponse.redirect(loginUrl);
-    }
+  const authCookie = request.cookies.get("admin_auth")?.value;
+  if (authCookie !== "authenticated") {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin", "/admin/:path+"],
 };
