@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// Regex téléphone français : 06, 07, +33, etc.
 const PHONE_FR_REGEX =
   /^(?:(?:\+|00)33[\s.-]?(?:\(0\)[\s.-]?)?|0)[1-9](?:[\s.-]?\d{2}){4}$/;
 
@@ -36,14 +37,18 @@ export const devisSchema = z.object({
     .min(2, "Le nom doit contenir au moins 2 caractères.")
     .max(100, "Le nom est trop long."),
 
-  email: z.string().email("Adresse email invalide."),
+  email: z
+    .string()
+    .email("Adresse email invalide."),
 
   telephone: z
     .string()
     .optional()
     .refine(
       (val) => !val || PHONE_FR_REGEX.test(val),
-      "Format téléphone invalide (ex: 06 12 34 56 78)."
+      {
+        message: "Format téléphone invalide (ex: 06 12 34 56 78).",
+      }
     ),
 
   message: z
